@@ -51,12 +51,22 @@ export DB_PROXY_URL=http://127.0.0.1:8787/db/query
 npm run start:http
 ```
 
-This enables the `query-db` MCP tool. Prompt examples:
+This enables the `query-db` MCP tool. To store reusable procedures and refresh rules, also set
+`BUN_SERVER_BASE_URL` to the Bun API origin (defaults to `http://127.0.0.1:8787`).
+
+Prompt examples:
 
 - “Use the `query-db` tool to fetch the last 10 orders from the `sales_dashboard` table.”
 - “Query the Postgres database (not Tableau) for total sales by region.”
+- “Store a query expectation for `sales_dashboard` with ID `latest-orders` so the monitor can reuse it.”
+- “If total sales exceed 50,000, use the dashboard status API to set `updateRequired:true`.”
+- “Configure the dashboard monitor so it refreshes when `sales_dashboard` total sales is above 50,000.”
 
-The tool accepts `{ "query": "SELECT ...", "params": [] }` and forwards the request to the proxy URL.
+`query-db` accepts `{ "query": "SELECT ...", "params": [] }` and forwards the request to the proxy URL.
+`store-query-expectation` accepts `{ "id": "...", "query": "...", "expectedValue": "{\"foo\":true}" }`
+and persists the payload via `POST /db/expectations`.
+`configure-dashboard-monitor` accepts `{ "threshold": 50000, "dashboardId": "...", "tableName": "..." }`
+and calls `POST /dashboard/monitor`.
 
 ## Deploy to Heroku
 

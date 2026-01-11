@@ -48,7 +48,7 @@ export const getQueryDbTool = (server: Server): Tool<typeof paramsSchema> => {
   const tool = new Tool({
     server,
     name: 'query-db',
-    description: `Execute read-only SQL (SELECT statements only) via the configured DB proxy (set DB_PROXY_URL, e.g. http://127.0.0.1:8787/db/query).`,
+    description: `Execute read-only SQL (SELECT statements only) via the configured DB proxy (set DB_PROXY_URL, e.g. http://127.0.0.1:8787/db/query). The assistant may translate natural language into SQL before calling this tool.`,
     paramsSchema,
     annotations: {
       title: 'Query Database',

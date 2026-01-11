@@ -1,5 +1,7 @@
 import { getSearchContentTool } from './contentExploration/searchContent.js';
 import { getQueryDbTool } from './database/queryDb.js';
+import { getStoreQueryExpectationTool } from './database/storeQueryExpectation.js';
+import { getConfigureMonitorTool } from './database/configureMonitor.js';
 import { getGetDatasourceMetadataTool } from './getDatasourceMetadata/getDatasourceMetadata.js';
 import { getListDatasourcesTool } from './listDatasources/listDatasources.js';
 import { getGeneratePulseInsightBriefTool } from './pulse/generateInsightBrief/generatePulseInsightBriefTool.js';
@@ -34,4 +36,6 @@ export const toolFactories = [
   getListViewsTool,
   getSearchContentTool,
   getQueryDbTool,
+  getStoreQueryExpectationTool,
+  getConfigureMonitorTool,
 ];

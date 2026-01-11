@@ -65,6 +65,7 @@ export class Config {
   boundedContext: BoundedContext;
   tableauServerVersionCheckIntervalInHours: number;
   dbProxyUrl: string | null;
+  bunServerBaseUrl: string;
   oauth: {
     enabled: boolean;
     issuer: string;
@@ -133,6 +134,7 @@ export class Config {
       OAUTH_ACCESS_TOKEN_TIMEOUT_MS: accessTokenTimeoutMs,
       OAUTH_REFRESH_TOKEN_TIMEOUT_MS: refreshTokenTimeoutMs,
       DB_PROXY_URL: dbProxyUrl,
+      BUN_SERVER_BASE_URL: bunServerBaseUrl,
     } = cleansedVars;
 
     let jwtUsername = '';
@@ -190,6 +192,7 @@ export class Config {
       },
     );
     this.dbProxyUrl = dbProxyUrl?.trim() || null;
+    this.bunServerBaseUrl = bunServerBaseUrl?.trim() || 'http://127.0.0.1:8787';
 
     const disableOauthOverride = disableOauth === 'true';
     this.oauth = {
