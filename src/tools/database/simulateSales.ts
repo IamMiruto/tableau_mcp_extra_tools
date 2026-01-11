@@ -14,12 +14,14 @@ const paramsSchema = {
   metricColumn: z.string().optional(),
 };
 
-type QueryResult = { total_price: number; months: number };
+type QueryResult = { total_metric: number; months: number };
 
 type SimulationRow = {
   month: string;
   projectedSales: number;
 };
+
+const isValidIdentifier = (value: string): boolean => /^[a-zA-Z0-9_]+$/.test(value);
 
 export const getSimulateSalesTool = (server: Server): Tool<typeof paramsSchema> => {
   const tool = new Tool({
@@ -48,17 +50,22 @@ export const getSimulateSalesTool = (server: Server): Tool<typeof paramsSchema> 
 
           const targetTable = tableName?.trim() || 'sales_dashboard';
           const metric = metricColumn?.trim() || 'totalprice';
-          const filterClause =
-            filterColumn && filterValue !== undefined ? ` AND ${filterColumn} = $2` : '';
-          const params: unknown[] =
-            filterColumn && filterValue !== undefined ? [filterValue] : [];
+
+          if (!isValidIdentifier(targetTable) || !isValidIdentifier(metric)) {
+            return Err('Invalid table or metric name.');
+          }
+
+          const filterCol = filterColumn?.trim();
+          if (filterCol && !isValidIdentifier(filterCol)) {
+            return Err('Invalid filter column.');
+          }
 
           const sql = `
             SELECT COALESCE(SUM(${metric}), 0) AS total_metric,
                    GREATEST(COUNT(DISTINCT DATE_TRUNC('month', orderdate)), 1) AS months
             FROM ${targetTable}
             WHERE 1=1
-              ${filterColumn && filterValue !== undefined ? `AND ${filterColumn} = $1` : ''}
+              ${filterCol && filterValue !== undefined ? `AND ${filterCol} = $1` : ''}
               AND orderdate >= (CURRENT_DATE - INTERVAL '12 months')
           `;
 
@@ -97,12 +104,64 @@ export const getSimulateSalesTool = (server: Server): Tool<typeof paramsSchema> 
             },
           ];
 
+          let storedSimulationId: string | null = null;
+          try {
+            const detailSql = `
+              SELECT *
+              FROM ${targetTable}
+              WHERE 1=1
+                ${filterCol && filterValue !== undefined ? `AND ${filterCol} = $1` : ''}
+                AND orderdate >= (CURRENT_DATE - INTERVAL '12 months')
+              ORDER BY orderdate DESC
+              LIMIT 500
+            `;
+
+            const detailResponse = await fetch(config.dbProxyUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                query: detailSql,
+                params: filterCol && filterValue !== undefined ? [filterValue] : [],
+              }),
+              signal,
+            });
+
+            const detailText = await detailResponse.text();
+            if (detailResponse.ok) {
+              const detailData = JSON.parse(detailText) as { rows: Array<Record<string, unknown>> };
+              const simulationId = `simulation-${Date.now()}`;
+              const saveUrl = new URL('/simulations', config.bunServerBaseUrl);
+              const saveResponse = await fetch(saveUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  id: simulationId,
+                  filters: {
+                    table: targetTable,
+                    filterColumn: filterCol,
+                    filterValue,
+                    metric,
+                  },
+                  dataframe: detailData.rows ?? [],
+                }),
+                signal,
+              });
+
+              if (saveResponse.ok) {
+                storedSimulationId = simulationId;
+              }
+            }
+          } catch (error) {
+            console.warn('Failed to store simulation data:', error);
+          }
+
           return Ok({
             table: targetTable,
             filter: filterColumn && filterValue !== undefined ? { column: filterColumn, value: filterValue } : null,
             baseMonths: record.months,
             monthlyAverage: Number(monthlyAverage.toFixed(2)),
             dataframe: resultFrame,
+            storedSimulationId,
           });
         },
         getSuccessResult: (result) => ({

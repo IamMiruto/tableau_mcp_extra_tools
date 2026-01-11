@@ -68,8 +68,9 @@ Prompt examples:
 and persists the payload via `POST /db/expectations`.
 `configure-dashboard-monitor` accepts `{ "threshold": 50000, "dashboardId": "...", "tableName": "..." }`
 and calls `POST /dashboard/monitor`.
-`simulate-sales` accepts `{ "region": "West", "month": "December", "year": 2028 }` and internally
-uses `query-db` to build a simple projected dataframe.
+`simulate-sales` accepts `{ "month": "December", "year": 2028, "filterColumn": "region", "filterValue": "West" }`
+and internally uses `query-db` to build a projected dataframe. It also stores the detailed rows via
+`POST /simulations` so dashboards can retrieve the simulated dataset.
 
 ## Deploy to Heroku
 
