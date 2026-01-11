@@ -18,6 +18,7 @@ export const toolNames = [
   'query-db',
   'store-query-expectation',
   'configure-dashboard-monitor',
+  'simulate-sales',
 ] as const;
 export type ToolName = (typeof toolNames)[number];
 
@@ -45,7 +46,7 @@ export const toolGroups = {
     'generate-pulse-insight-brief',
   ],
   'content-exploration': ['search-content'],
-  database: ['query-db', 'store-query-expectation', 'configure-dashboard-monitor'],
+  database: ['query-db', 'store-query-expectation', 'configure-dashboard-monitor', 'simulate-sales'],
 } as const satisfies Record<ToolGroupName, Array<ToolName>>;
 
 export function isToolName(value: unknown): value is ToolName {

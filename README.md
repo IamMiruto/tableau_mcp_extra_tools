@@ -61,12 +61,15 @@ Prompt examples:
 - “Store a query expectation for `sales_dashboard` with ID `latest-orders` so the monitor can reuse it.”
 - “If total sales exceed 50,000, use the dashboard status API to set `updateRequired:true`.”
 - “Configure the dashboard monitor so it refreshes when `sales_dashboard` total sales is above 50,000.”
+- “Simulate December 2028 sales for the West region using the forecast tool.”
 
 `query-db` accepts `{ "query": "SELECT ...", "params": [] }` and forwards the request to the proxy URL.
 `store-query-expectation` accepts `{ "id": "...", "query": "...", "expectedValue": "{\"foo\":true}" }`
 and persists the payload via `POST /db/expectations`.
 `configure-dashboard-monitor` accepts `{ "threshold": 50000, "dashboardId": "...", "tableName": "..." }`
 and calls `POST /dashboard/monitor`.
+`simulate-sales` accepts `{ "region": "West", "month": "December", "year": 2028 }` and internally
+uses `query-db` to build a simple projected dataframe.
 
 ## Deploy to Heroku
 
