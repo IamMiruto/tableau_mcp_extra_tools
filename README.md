@@ -41,6 +41,23 @@ Standard config works in most MCP clients:
 }
 ```
 
+### Optional: Database Proxy Integration
+
+If you expose a POST endpoint that runs parametrized SQL (for example the Bun HTTP proxy in
+`server/` at `http://127.0.0.1:8787/db/query`), set `DB_PROXY_URL` before starting the server:
+
+```bash
+export DB_PROXY_URL=http://127.0.0.1:8787/db/query
+npm run start:http
+```
+
+This enables the `query-db` MCP tool. Prompt examples:
+
+- “Use the `query-db` tool to fetch the last 10 orders from the `sales_dashboard` table.”
+- “Query the Postgres database (not Tableau) for total sales by region.”
+
+The tool accepts `{ "query": "SELECT ...", "params": [] }` and forwards the request to the proxy URL.
+
 ## Deploy to Heroku
 
 [![Deploy to Heroku](https://www.herokucdn.com/deploy/button.svg)](https://www.heroku.com/deploy?template=https://github.com/tableau/tableau-mcp)

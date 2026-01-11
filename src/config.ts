@@ -64,6 +64,7 @@ export class Config {
   serverLogDirectory: string;
   boundedContext: BoundedContext;
   tableauServerVersionCheckIntervalInHours: number;
+  dbProxyUrl: string | null;
   oauth: {
     enabled: boolean;
     issuer: string;
@@ -131,6 +132,7 @@ export class Config {
       OAUTH_AUTHORIZATION_CODE_TIMEOUT_MS: authzCodeTimeoutMs,
       OAUTH_ACCESS_TOKEN_TIMEOUT_MS: accessTokenTimeoutMs,
       OAUTH_REFRESH_TOKEN_TIMEOUT_MS: refreshTokenTimeoutMs,
+      DB_PROXY_URL: dbProxyUrl,
     } = cleansedVars;
 
     let jwtUsername = '';
@@ -187,6 +189,7 @@ export class Config {
         maxValue: 24 * 7, // 7 days
       },
     );
+    this.dbProxyUrl = dbProxyUrl?.trim() || null;
 
     const disableOauthOverride = disableOauth === 'true';
     this.oauth = {
